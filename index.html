@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b0a14">
+  <title>Kitara — мультики для Reels с Claude</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=14">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <!-- Персонаж-иллюстрация: используется в hero и в слайдере «до/после» -->
+  <template id="mascot">
+    <svg class="mascot" viewBox="0 0 200 220" aria-hidden="true">
+      <defs>
+        <linearGradient id="mBody" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#9b8cff"/><stop offset="1" stop-color="#5a3df0"/>
+        </linearGradient>
+        <linearGradient id="mFace" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1b1640"/><stop offset="1" stop-color="#0e0b24"/>
+        </linearGradient>
+      </defs>
+      <ellipse class="m-shadow" cx="100" cy="206" rx="52" ry="8"/>
+      <g class="m-bob">
+        <line x1="100" y1="30" x2="100" y2="12" stroke="#9b8cff" stroke-width="5" stroke-linecap="round"/>
+        <circle class="m-antenna" cx="100" cy="10" r="8"/>
+        <rect x="28" y="30" width="144" height="128" rx="44" fill="url(#mBody)"/>
+        <rect x="46" y="50" width="108" height="84" rx="30" fill="url(#mFace)"/>
+        <g class="m-eyes">
+          <ellipse cx="78" cy="86" rx="9" ry="12" fill="#7ef0ff"/>
+          <ellipse cx="122" cy="86" rx="9" ry="12" fill="#7ef0ff"/>
+        </g>
+        <ellipse class="m-mouth" cx="100" cy="114" rx="14" ry="3" fill="#ff8a65"/>
+        <circle cx="62" cy="108" r="6" fill="#ff6fb1" opacity=".45"/>
+        <circle cx="138" cy="108" r="6" fill="#ff6fb1" opacity=".45"/>
+        <rect x="64" y="156" width="24" height="34" rx="12" fill="#5a3df0"/>
+        <rect x="112" y="156" width="24" height="34" rx="12" fill="#5a3df0"/>
+        <g class="m-arm"><rect x="166" y="92" width="16" height="46" rx="8" fill="#7a63ff"/></g>
+        <rect x="18" y="92" width="16" height="46" rx="8" fill="#7a63ff"/>
+      </g>
+    </svg>
+  </template>
+
+  <main id="app">
+
+    <!-- ===== ГЛАВНАЯ ===== -->
+    <section class="view" data-view="home">
+      <header class="hero">
+        <div class="hero-top reveal">
+          <span class="avatar" data-user-photo>K</span>
+          <div>
+            <div class="muted small">Привет,</div>
+            <div class="hello" data-user-name>друг</div>
+          </div>
+          <a class="pill-link" href="#/free">Бесплатно →</a>
+        </div>
+
+        <span class="eyebrow reveal">Мультики для Reels с Claude</span>
+        <h1 class="reveal">Сделай мультик, где&nbsp;главный герой&nbsp;— <span class="grad">ты</span></h1>
+        <p class="lead reveal">Без съёмок, камеры и монтажёра. Нейросеть рисует кадры, Claude оживляет их кодом, а ты даёшь правки обычными словами.</p>
+
+        <div class="phone reveal" aria-label="Демо: мультяшный Kitara и Claude">
+          <div class="phone-scene">
+            <video class="phone-video" src="media/demo.mp4" poster="media/demo.jpg" autoplay muted loop playsinline preload="auto"></video>
+          </div>
+        </div>
+
+        <div class="cta-row reveal">
+          <a class="btn btn-primary" href="#/free">Начать бесплатно</a>
+          <a class="btn btn-ghost" href="#/guide">Полный гайд</a>
+        </div>
+      </header>
+
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>рот по голосу</span><span>моргание</span><span>субтитры по словам</span><span>камера и наезды</span><span>живой свет</span><span>рендер 1080×1920</span>
+          <span>рот по голосу</span><span>моргание</span><span>субтитры по словам</span><span>камера и наезды</span><span>живой свет</span><span>рендер 1080×1920</span>
+        </div>
+      </div>
+
+      <section class="block">
+        <h2 class="reveal">Из картинки — в живой ролик</h2>
+        <p class="muted reveal">Потяни ползунок: слева кадр от нейросети, справа он же после Claude.</p>
+        <div class="ba reveal" data-ba>
+          <div class="ba-side ba-before"><img src="media/ba-before.jpg?v=2" alt="Кадр от нейросети" loading="lazy"><span class="ba-label">Картинка</span></div>
+          <div class="ba-side ba-after"><video src="media/ba-after.mp4?v=2" poster="media/ba-before.jpg?v=2" autoplay muted loop playsinline preload="auto"></video><span class="ba-label">Живой кадр</span></div>
+          <div class="ba-handle"><span>⇆</span></div>
+          <input type="range" min="0" max="100" value="50" aria-label="Сравнение до и после">
+        </div>
+      </section>
+
+      <section class="block">
+        <h2 class="reveal">Как это работает</h2>
+        <ol class="flow">
+          <li class="reveal"><b>01</b><div><h3>Находишь ролик-хит</h3><p>Берёшь сюжет, который уже набрал миллионы, и перекладываешь на своих героев.</p></div></li>
+          <li class="reveal"><b>02</b><div><h3>Рисуешь героя и кадры</h3><p>Из своего фото — мультяшный ты, напарник, место и кадры под реплики.</p></div></li>
+          <li class="reveal"><b>03</b><div><h3>Claude оживляет</h3><p>Рот по голосу, моргание, камера, субтитры и готовый MP4 для Reels.</p></div></li>
+        </ol>
+      </section>
+
+      <section class="block">
+        <h2 class="reveal">Три способа собрать ролик</h2>
+        <div class="cards-x">
+          <a class="path-card reveal" href="#/styles/img" style="--h:265"><span class="chip">Рекомендую</span><h3>Картинки ИИ + код</h3><p>Герой похож на тебя, «киношная» картинка.</p><small>Claude + ChatGPT</small><span class="path-go">Смотреть стили →</span></a>
+          <a class="path-card reveal" href="#/styles/3d" style="--h:190"><h3>3D в коде</h3><p>Игрушечный мир, камера летает где угодно.</p><small>Только Claude</small><span class="path-go">Смотреть стили →</span></a>
+          <a class="path-card reveal" href="#/styles/2d" style="--h:330"><h3>2D в коде</h3><p>Плоская рисованная графика, стиль не плывёт.</p><small>Только Claude</small><span class="path-go">Смотреть стили →</span></a>
+        </div>
+        <button class="btn btn-soft wide reveal" data-quiz-open>Не знаешь, какой выбрать? Пройди тест за 30 секунд</button>
+      </section>
+
+      <section class="block about reveal">
+        <img class="avatar big avatar-img" src="media/kitara-avatar.jpg?v=3" alt="Kitara — мультяшный">
+        <div>
+          <span class="eyebrow">Кто я</span>
+          <h3>Привет, я Kitara</h3>
+          <p class="muted">Монтирую ИИ-ролики и учу делать их вместе с Claude — от идеи до готового поста в Instagram. А ещё создаю и развиваю свой контент-завод.</p>
+        </div>
+      </section>
+
+      <section class="block final reveal">
+        <h2>Начни с бесплатных шагов</h2>
+        <p class="muted">Первые кадры можно сделать прямо с телефона.</p>
+        <a class="btn btn-primary wide" href="#/free">Открыть бесплатные шаги</a>
+      </section>
+    </section>
+
+    <!-- ===== БЕСПЛАТНО ===== -->
+    <section class="view" data-view="free">
+      <header class="page-head">
+        <span class="eyebrow">Бесплатно</span>
+        <h1>Твои первые кадры</h1>
+        <p class="muted">Отмечай пройденные шаги — прогресс сохранится в твоём Telegram.</p>
+        <div class="progress" data-progress><div class="progress-bar"><i></i></div><span></span></div>
+      </header>
+
+      <div class="steps" data-free-steps></div>
+
+      <button class="btn btn-soft wide" data-quiz-open>Какой способ сборки тебе подходит? Тест</button>
+
+      <section class="block locked-wrap">
+        <span class="eyebrow">В полном гайде</span>
+        <h2>Кадры готовы. Теперь их надо оживить</h2>
+        <p class="muted">Пока это картинки: никто не говорит, рот не двигается. Роликом они становятся в платной части — самой сложной, и именно её разбирает гайд.</p>
+        <div class="locked" data-locked-steps></div>
+        <button class="btn btn-primary wide" data-buy="main">Открыть всё — <span data-price-main></span></button>
+      </section>
+
+      <a class="help-card" data-link="group">
+        <span class="help-ico"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17h0A1.5 1.5 0 0 1 4 15.5z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></span>
+        <div><b>Застрял?</b><span class="muted small">Присоединяйся к группе. Там найдёшь единомышленников и помощь</span></div>
+        <span class="arrow">→</span>
+      </a>
+    </section>
+
+    <!-- ===== СТИЛИ ===== -->
+    <section class="view" data-view="styles">
+      <header class="page-head">
+        <span class="eyebrow">Стили</span>
+        <h1>Выбери, как будет выглядеть твой мультик</h1>
+        <p class="muted">Каждый стиль — готовая карточка: текст для нейросети, как двигать героев, субтитры и на чём легко ошибиться. По три стиля в каждом способе открыты бесплатно.</p>
+      </header>
+      <div class="seg seg-3" data-style-tabs></div>
+      <p class="muted small style-tab-note" data-style-note></p>
+      <div class="style-grid" data-style-grid></div>
+      <section class="block locked-wrap style-more">
+        <span class="eyebrow">В полном гайде</span>
+        <h2>Все <span data-style-total></span> стилей</h2>
+        <p class="muted">Каждая карточка — с текстом стиля, движением, субтитрами и подводными камнями.</p>
+        <button class="btn btn-primary wide" data-buy="main">Открыть все стили — <span data-price-main></span></button>
+      </section>
+    </section>
+
+    <!-- Страница одного стиля -->
+    <section class="view" data-view="style">
+      <div data-style-page></div>
+    </section>
+
+    <!-- ===== ГАЙД ===== -->
+    <section class="view" data-view="guide">
+      <header class="page-head">
+        <span class="eyebrow">Полный гайд</span>
+        <h1>Оживи кадры и собери Reels</h1>
+        <p class="muted">Всё, что нужно, чтобы пройти путь от идеи до готового MP4 — самому, без программирования.</p>
+      </header>
+
+      <section class="block">
+        <h2>Что внутри</h2>
+        <ul class="checks" data-inside></ul>
+      </section>
+
+      <section class="block two-col">
+        <div class="col good"><h3>Для тебя, если</h3><ul data-for-you></ul></div>
+        <div class="col bad"><h3>Не для тебя, если</h3><ul data-not-for-you></ul></div>
+      </section>
+
+      <section class="block">
+        <h2>Как устроен гайд</h2>
+        <ol class="toc" data-toc></ol>
+      </section>
+
+      <section class="block buy-card">
+        <span class="eyebrow">Полный гайд</span>
+        <div class="buy-price"><b data-price-main></b><span class="muted">платишь один раз</span></div>
+        <p class="muted small">Оплата и файлы — в боте. Гайд остаётся у тебя навсегда, роликов по нему делаешь сколько захочешь. Подписки сервисов оплачиваются отдельно.</p>
+        <button class="btn btn-primary wide" data-buy="main">Купить в боте</button>
+      </section>
+
+      <section class="block">
+        <h2>Частые вопросы</h2>
+        <div class="faq" data-faq></div>
+        <button class="btn btn-soft wide" data-bot="faq">Все вопросы в боте</button>
+      </section>
+    </section>
+
+    <!-- ===== ПРОФИЛЬ ===== -->
+    <section class="view" data-view="profile">
+      <header class="profile-head">
+        <span class="avatar huge" data-user-photo>K</span>
+        <h1 data-user-name>Гость</h1>
+        <span class="muted small" data-user-handle>имя и фото из Telegram</span>
+      </header>
+
+      <div class="ring-card">
+        <div class="ring" data-ring><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle class="ring-val" cx="20" cy="20" r="16"/></svg><b></b></div>
+        <div><b>Бесплатные шаги</b><p class="muted small" data-ring-text></p><a class="small" href="#/free">Продолжить →</a></div>
+      </div>
+
+      <nav class="menu">
+        <a data-bot="files"><span class="m-ico"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg></span><div><b>Мои покупки и файлы</b><small>Гайд и файлы приходят в бот</small></div><i>→</i></a>
+        <a data-link="group"><span class="m-ico"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A1.5 1.5 0 0 1 4 15.5z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></span><div><b>Группа</b><small>Вопросы, работы участников</small></div><i>→</i></a>
+        <a data-link="channel"><span class="m-ico"><svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg></span><div><b>Канал</b><small>Новые ролики и разборы</small></div><i>→</i></a>
+        <a data-link="dm"><span class="m-ico"><svg viewBox="0 0 24 24"><path d="M20.5 3.5 3.5 10.6l6.6 2.4 2.4 6.6z"/><path d="m10.1 13 4.4-4.4"/></svg></span><div><b>Написать Kitara</b><small>Личный чат</small></div><i>→</i></a>
+      </nav>
+    </section>
+  </main>
+
+  <!-- Липкая кнопка «Купить» (вне Telegram; в Telegram её заменяет главная кнопка) -->
+  <div class="sticky-buy" data-sticky-buy>
+    <div><b data-price-main></b><span class="tiny muted">разовая оплата</span></div>
+    <button class="btn btn-primary" data-buy="main">Купить гайд</button>
+  </div>
+
+  <nav class="tabbar" aria-label="Разделы">
+    <a href="#/home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Главная</span></a>
+    <a href="#/free" data-tab="free"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>Бесплатно</span></a>
+    <a href="#/styles" data-tab="styles"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.4-1.2-1.6-1.2-3 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-4-4-7-9-7z"/><path d="M7.5 11.5h.01M10 7.5h.01M15 7.5h.01"/></svg><span>Стили</span></a>
+    <a href="#/guide" data-tab="guide"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 9h6M9 13h4"/></svg><span>Гайд</span></a>
+    <a href="#/profile" data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Профиль</span></a>
+  </nav>
+
+  <!-- Квиз -->
+  <div class="sheet" data-quiz hidden>
+    <div class="sheet-backdrop" data-quiz-close></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Тест: какой способ сборки подходит">
+      <div class="sheet-grip"></div>
+      <div data-quiz-body></div>
+    </div>
+  </div>
+
+  <div class="toast" data-toast></div>
+
+  <script src="data.js?v=14"></script>
+  <script src="styles-data.js?v=14"></script>
+  <script src="app.js?v=14"></script>
+</body>
+</html>
