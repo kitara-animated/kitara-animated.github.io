@@ -1,6 +1,7 @@
 (() => {
   "use strict";
-  const S = window.SITE;
+  const BASE = window.SITE;
+  let S = BASE;  // настройки текущего языка: общие + отличия из SITE.byLang[язык]
   const tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData ? window.Telegram.WebApp : null;
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -19,6 +20,13 @@
   const pathGet = (obj, path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), obj);
   function useLang(lang) {
     LANG = lang;
+    const own = (BASE.byLang && BASE.byLang[LANG]) || {};
+    S = { ...BASE, ...own };
+    // Вложенные настройки (например price) дополняются, а не заменяются целиком
+    for (const k of Object.keys(own)) {
+      const a = BASE[k], b = own[k];
+      if (a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a)) S[k] = { ...a, ...b };
+    }
     C = S.content[LANG] || S.content.en;
     U = C.ui;
     const all = window.STYLES || {};
