@@ -7,6 +7,42 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
 
+  /* ---------- Язык: ?lang=ru|en|uk, иначе прошлый выбор, иначе английский ---------- */
+  const LANGS = ["en", "ru", "uk"];
+  const pick = (v) => (LANGS.includes(v) ? v : null);
+  const fromUrl = pick(new URLSearchParams(location.search).get("lang"));
+  let saved = null;
+  try { saved = pick(localStorage.getItem("lang")); } catch (e) {}
+  let LANG = fromUrl || saved || "en";
+  let C, U, ST;  // тексты, надписи интерфейса и стили текущего языка
+  const fmt = (str, vars = {}) => String(str).replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : ""));
+  const pathGet = (obj, path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), obj);
+  function useLang(lang) {
+    LANG = lang;
+    C = S.content[LANG] || S.content.en;
+    U = C.ui;
+    const all = window.STYLES || {};
+    ST = all[LANG] || all.en || { tabs: [], total: 0 };
+    try { localStorage.setItem("lang", LANG); } catch (e) {}
+    // Чтобы при обновлении страницы язык не вернулся к тому, что в ссылке
+    const url = new URL(location.href);
+    if (url.searchParams.get("lang") !== LANG) {
+      url.searchParams.set("lang", LANG);
+      history.replaceState(null, "", url);
+    }
+    document.documentElement.lang = LANG;
+    document.title = U.title;
+  }
+  useLang(LANG);
+
+  function applyI18n() {
+    $$("[data-i18n]").forEach((el) => { const v = pathGet(U, el.dataset.i18n); if (v != null) el.textContent = v; });
+    $$("[data-i18n-html]").forEach((el) => { const v = pathGet(U, el.dataset.i18nHtml); if (v != null) el.innerHTML = v; });
+    $$("[data-i18n-alt]").forEach((el) => { const v = pathGet(U, el.dataset.i18nAlt); if (v != null) el.alt = v; });
+    $$("[data-i18n-aria]").forEach((el) => { const v = pathGet(U, el.dataset.i18nAria); if (v != null) el.setAttribute("aria-label", v); });
+    $$("[data-lang]").forEach((b) => { const on = b.dataset.lang === LANG; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  }
+
   /* ---------- Telegram ---------- */
   const can = (v) => tg && tg.isVersionAtLeast && tg.isVersionAtLeast(v);
   if (tg) {
@@ -41,7 +77,7 @@
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => t.classList.remove("show"), 1800);
   };
-  const copy = async (text, msg = "Скопировано") => {
+  const copy = async (text, msg = U.copied) => {
     try { await navigator.clipboard.writeText(text); }
     catch (e) {
       const ta = Object.assign(document.createElement("textarea"), { value: text });
@@ -69,8 +105,8 @@
   /* ---------- Пользователь ---------- */
   function fillUser() {
     const name = user ? user.first_name : null;
-    $$("[data-user-name]").forEach((el, i) => { el.textContent = name || (i === 0 ? "друг" : "Гость"); });
-    if (user && user.username) $("[data-user-handle]").textContent = "@" + user.username;
+    $$("[data-user-name]").forEach((el, i) => { el.textContent = name || (i === 0 ? U.friend : U.guest); });
+    $("[data-user-handle]").textContent = user && user.username ? "@" + user.username : U.handleHint;
     const letter = (name || "K").trim().charAt(0).toUpperCase();
     $$("[data-user-photo]").forEach((el) => {
       el.textContent = letter;
@@ -86,9 +122,9 @@
     $$("[data-mascot]").forEach((el) => el.append($("#mascot").content.cloneNode(true)));
 
     $$("[data-price-main]").forEach((el) => (el.textContent = S.price.main));
-    $("[data-toc]").innerHTML = S.toc.map(([n, t]) => `<li><b>${esc(n)}</b><span>${esc(t)}</span></li>`).join("");
+    $("[data-toc]").innerHTML = C.toc.map(([n, t]) => `<li><b>${esc(n)}</b><span>${esc(t)}</span></li>`).join("");
 
-    $("[data-free-steps]").innerHTML = S.freeSteps.map((s, i) => `
+    $("[data-free-steps]").innerHTML = C.freeSteps.map((s, i) => `
       <article class="step" data-step="${esc(s.id)}">
         <button class="step-head" data-step-toggle>
           <span class="step-num">${i + 1}</span>
@@ -98,45 +134,39 @@
         <div class="step-body"><div>
           <p class="muted">${esc(s.text)}</p>
           <div class="prompt">${esc(s.prompt)}</div>
-          <p class="done-note">✓ Готово, если: ${esc(s.done)}</p>
+          <p class="done-note">${esc(U.doneIf)} ${esc(s.done)}</p>
           <div class="step-actions">
-            <button class="btn btn-soft" data-copy="${esc(s.prompt)}">Скопировать промпт</button>
-            <button class="btn btn-ghost" data-step-done>Отметить готовым</button>
+            <button class="btn btn-soft" data-copy="${esc(s.prompt)}">${esc(U.copyPrompt)}</button>
+            <button class="btn btn-ghost" data-step-done>${esc(U.markDone)}</button>
           </div>
         </div></div>
       </article>`).join("");
 
-    $("[data-locked-steps]").innerHTML = S.lockedSteps.map((s) => `
+    $("[data-locked-steps]").innerHTML = C.lockedSteps.map((s) => `
       <div class="lock"><span class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 14.5v2"/></svg></span><div><b>${esc(s.title)}</b><p>${esc(s.text)}</p></div></div>`).join("");
 
-    $("[data-inside]").innerHTML = S.inside.map((t) => `<li>${esc(t)}</li>`).join("");
-    $("[data-for-you]").innerHTML = S.forYou.map((t) => `<li>${esc(t)}</li>`).join("");
-    $("[data-not-for-you]").innerHTML = S.notForYou.map((t) => `<li>${esc(t)}</li>`).join("");
-    $("[data-faq]").innerHTML = S.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+    $("[data-inside]").innerHTML = C.inside.map((t) => `<li>${esc(t)}</li>`).join("");
+    $("[data-for-you]").innerHTML = C.forYou.map((t) => `<li>${esc(t)}</li>`).join("");
+    $("[data-not-for-you]").innerHTML = C.notForYou.map((t) => `<li>${esc(t)}</li>`).join("");
+    $("[data-faq]").innerHTML = C.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
 
   }
 
   /* ---------- Стили ---------- */
-  const ST = window.STYLES || { tabs: [], total: 0 };
   const LOCK_SVG = `<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 14.5v2"/></svg>`;
-  const TAB_NOTE = {
-    img: "ChatGPT рисует кадры, Claude оживляет их кодом. Нужны Claude и ChatGPT.",
-    "3d": "Claude строит сцену и героев в 3D кодом. Хватит одной подписки Claude.",
-    "2d": "Claude рисует плоскую векторную графику кодом. Хватит одной подписки Claude.",
-  };
   let styleTab = ST.tabs[0] ? ST.tabs[0].key : "";
 
   function renderStyles() {
     if (!ST.tabs.length) return;
-    $("[data-style-total]").textContent = ST.total;
+    $("[data-style-total]").textContent = fmt(U.moreTitle, { n: ST.total });
     $("[data-style-tabs]").innerHTML = ST.tabs.map((t) =>
       `<button class="${t.key === styleTab ? "on" : ""}" data-style-tab="${esc(t.key)}">${esc(t.label)} <small>${t.count}</small></button>`).join("");
     const tab = ST.tabs.find((t) => t.key === styleTab);
-    $("[data-style-note]").textContent = TAB_NOTE[tab.key] || "";
+    $("[data-style-note]").textContent = U.tabNote[tab.key] || "";
     $("[data-style-grid]").innerHTML = tab.items.map((s) => s.free ? `
       <a class="style-card" href="#/style/${esc(s.id)}">
         <div class="style-img"><img src="${esc(s.img)}" alt="${esc(s.name)}" loading="lazy">
-          <span class="chip">${s.checked ? "Проверен в ролике" : "Бесплатно"}</span></div>
+          <span class="chip">${esc(s.checked ? U.chipChecked : U.chipFree)}</span></div>
         <b>${esc(s.name)}</b>
       </a>` : `
       <button class="style-card locked-style" data-buy="main">
@@ -155,49 +185,49 @@
   function renderStyle(id) {
     const [s, t] = findStyle(id);
     const box = $("[data-style-page]");
-    if (!s) { box.innerHTML = `<a class="back" href="#/styles">← Все стили</a><p class="muted">Этот стиль открывается в полном гайде.</p>`; return; }
+    if (!s) { box.innerHTML = `<a class="back" href="#/styles">${esc(U.allStyles)}</a><p class="muted">${esc(U.lockedStyle)}</p>`; return; }
     box.innerHTML = `
       <article class="style-page">
-        <a class="back" href="#/styles">← Все стили</a>
+        <a class="back" href="#/styles">${esc(U.allStyles)}</a>
         <div class="style-hero"><img src="${esc(s.img)}" alt="${esc(s.name)}"></div>
         <span class="eyebrow">${esc(t.label)}</span>
         <h1>${esc(s.name)}</h1>
         <p class="style-desc">${esc(s.desc)}</p>
         <div class="facts">
-          <div><b>${esc(t.label)}</b><span>способ сборки</span></div>
-          <div><b>${esc(s.needs)}</b><span>что нужно</span></div>
-          <div><b>${s.checked ? "Проверен" : "Новый"}</b><span>${s.checked ? "собран целый ролик" : "карточка стиля"}</span></div>
+          <div><b>${esc(t.label)}</b><span>${esc(U.factMethod)}</span></div>
+          <div><b>${esc(s.needs)}</b><span>${esc(U.factNeeds)}</span></div>
+          <div><b>${esc(s.checked ? U.factChecked : U.factNew)}</b><span>${esc(s.checked ? U.factCheckedSub : U.factNewSub)}</span></div>
         </div>
-        <h3>Файл style.md</h3>
-        <p class="muted small">Готовый файл стиля для папки проекта. Скопируй и сохрани как style.md рядом с hero.md. В квадратных скобках — то, что стоит поменять под себя.</p>
+        <h3>${esc(U.styleMdTitle)}</h3>
+        <p class="muted small">${esc(U.styleMdNote)}</p>
         <div class="prompt style-md">${esc(s.styleMd)}</div>
-        <button class="btn btn-soft wide" data-copy="${esc(s.styleMd)}">Скопировать style.md</button>
-        ${s.sample ? `<h3>Образец стиля</h3><p class="muted small">Отправь в ChatGPT вместе с style.md до листа героя — получишь два образца, по ним рисуется всё остальное.</p>
-          <div class="prompt">${esc(s.sample)}</div><button class="btn btn-soft wide" data-copy="${esc(s.sample)}">Скопировать</button>` : ""}
-        ${list("Как двигается", s.move)}
-        ${list("Субтитры и графика", s.subs)}
-        ${list("За чем следить", s.watch)}
-        ${s.change ? `<div class="style-tip"><b>Сделай стиль своим</b><p>${esc(s.change)}</p></div>` : ""}
-        <a class="btn btn-ghost wide" href="#/free">Начать бесплатные шаги</a>
-        <button class="btn btn-primary wide" data-buy="main">Все ${ST.total} стилей — в полном гайде</button>
+        <button class="btn btn-soft wide" data-copy="${esc(s.styleMd)}">${esc(U.copyStyleMd)}</button>
+        ${s.sample ? `<h3>${esc(U.sampleTitle)}</h3><p class="muted small">${esc(U.sampleNote)}</p>
+          <div class="prompt">${esc(s.sample)}</div><button class="btn btn-soft wide" data-copy="${esc(s.sample)}">${esc(U.copy)}</button>` : ""}
+        ${list(esc(U.moveTitle), s.move)}
+        ${list(esc(U.subsTitle), s.subs)}
+        ${list(esc(U.watchTitle), s.watch)}
+        ${s.change ? `<div class="style-tip"><b>${esc(U.ownTitle)}</b><p>${esc(s.change)}</p></div>` : ""}
+        <a class="btn btn-ghost wide" href="#/free">${esc(U.startFree)}</a>
+        <button class="btn btn-primary wide" data-buy="main">${esc(fmt(U.allInGuide, { n: ST.total }))}</button>
       </article>`;
   }
 
   /* ---------- Прогресс бесплатных шагов ---------- */
   function paintProgress() {
-    const total = S.freeSteps.length;
-    const n = S.freeSteps.filter((s) => done.has(s.id)).length;
+    const total = C.freeSteps.length;
+    const n = C.freeSteps.filter((s) => done.has(s.id)).length;
     const pct = Math.round((n / total) * 100);
     $("[data-progress] i").style.width = pct + "%";
     $("[data-progress] span").textContent = pct + "%";
     $$("[data-step]").forEach((el) => {
       const on = done.has(el.dataset.step);
       el.classList.toggle("done", on);
-      $("[data-step-done]", el).textContent = on ? "Готово ✓" : "Отметить готовым";
+      $("[data-step-done]", el).textContent = on ? U.doneMark : U.markDone;
     });
     $("[data-ring] .ring-val").style.strokeDashoffset = String(100.5 * (1 - n / total));
     $("[data-ring] b").textContent = `${n}/${total}`;
-    $("[data-ring-text]").textContent = n === total ? "Все шаги пройдены — пора оживлять кадры" : `Пройдено ${n} из ${total}`;
+    $("[data-ring-text]").textContent = n === total ? U.ringAll : fmt(U.ringN, { n, t: total });
   }
 
   /* ---------- Квиз ---------- */
@@ -211,30 +241,27 @@
   function closeQuiz() { $("[data-quiz]").hidden = true; }
   function paintQuiz() {
     const body = $("[data-quiz-body]");
-    if (quiz.i < S.quiz.length) {
-      const q = S.quiz[quiz.i];
+    if (quiz.i < C.quiz.length) {
+      const q = C.quiz[quiz.i];
       body.innerHTML = `
-        <div class="quiz-dots">${S.quiz.map((_, k) => `<i class="${k <= quiz.i ? "on" : ""}"></i>`).join("")}</div>
+        <div class="quiz-dots">${C.quiz.map((_, k) => `<i class="${k <= quiz.i ? "on" : ""}"></i>`).join("")}</div>
         <div class="quiz-q">${esc(q.q)}</div>
         <div class="quiz-a">${q.a.map(([t], k) => `<button data-answer="${k}">${esc(t)}</button>`).join("")}</div>`;
       return;
     }
     const best = Object.entries(quiz.score).sort((a, b) => b[1] - a[1])[0];
-    const r = S.quizResults[best ? best[0] : "img"];
+    const r = C.quizResults[best ? best[0] : "img"];
     haptic("ok");
     body.innerHTML = `
       <div class="quiz-result">
-        <span class="chip">Тебе подойдёт</span>
+        <span class="chip">${esc(U.quizFits)}</span>
         <h3>${esc(r.title)}</h3>
         <p class="muted">${esc(r.text)}</p>
-        <p class="small"><b>Понадобится:</b> ${esc(r.need)}</p>
-        <a class="btn btn-primary wide" href="#/free" data-quiz-close>Начать бесплатно</a>
-        <a class="btn btn-ghost wide" href="#/guide" data-quiz-close>Что в полном гайде</a>
+        <p class="small"><b>${esc(U.quizNeed)}</b> ${esc(r.need)}</p>
+        <a class="btn btn-primary wide" href="#/free" data-quiz-close>${esc(U.quizStart)}</a>
+        <a class="btn btn-ghost wide" href="#/guide" data-quiz-close>${esc(U.quizGuide)}</a>
       </div>`;
   }
-
-  /* ---------- Реферальная ссылка ---------- */
-  const refLink = `https://t.me/${S.bot}?start=${user ? "ref_" + user.id : "site"}`;
 
   /* ---------- Навигация ---------- */
   const TABS = ["home", "free", "styles", "guide", "profile"];
@@ -242,7 +269,7 @@
   let current = "";
 
   function route() {
-    const [name = "home", arg] = location.hash.replace(/^#\/?/, "").split("/");
+    const [name = "home", arg] = location.hash.replace(/^#\/?/, "").split(/[?&]/)[0].split("/");
     const view = $(`[data-view="${name}"]`) ? name : "home";
     if (view === "style") renderStyle(arg);
     if (view === "styles" && arg && ST.tabs.some((t) => t.key === arg)) { styleTab = arg; renderStyles(); }
@@ -263,7 +290,7 @@
     // Главная кнопка Telegram «Купить» на продающей вкладке
     if (tg) {
       if (view === "guide") {
-        tg.MainButton.setParams({ text: `Купить гайд — ${S.price.main}`, is_visible: true });
+        tg.MainButton.setParams({ text: fmt(U.mainButton, { p: S.price.main }), is_visible: true });
       } else tg.MainButton.hide();
     }
     stickyCheck();
@@ -286,18 +313,6 @@
     $$(".view.active .reveal:not(.in)").forEach((el) => (io ? io.observe(el) : el.classList.add("in")));
   }
 
-  /* ---------- Субтитры в демо ---------- */
-  function runSubs() {
-    const words = ["Привет!", "Это", "мультик", "про", "тебя", "сделан", "с Claude"];
-    let i = 0;
-    const box = $("[data-subs]");
-    if (!box) return;
-    setInterval(() => {
-      i = (i + 1) % words.length;
-      box.innerHTML = `<span>${esc(words[i])}</span>`;
-    }, 700);
-  }
-
   /* ---------- Слайдер до/после ---------- */
   function initBA() {
     const ba = $("[data-ba]");
@@ -312,7 +327,10 @@
     const t = e.target.closest("button, a");
     if (!t) return;
 
-    if (t.dataset.styleTab) {
+    if (t.dataset.lang) {
+      if (t.dataset.lang !== LANG) setLang(t.dataset.lang);
+      haptic("select");
+    } else if (t.dataset.styleTab) {
       styleTab = t.dataset.styleTab;
       renderStyles();
       haptic("select");
@@ -327,7 +345,7 @@
       haptic(done.has(id) ? "ok" : "light");
       paintProgress();
     } else if (t.dataset.copy) {
-      copy(t.dataset.copy, "Промпт скопирован");
+      copy(t.dataset.copy, U.promptCopied);
       haptic("select");
     } else if (t.dataset.buy) {
       openBot(t.dataset.buy === "pro" ? "buy_pro" : "buy");
@@ -342,27 +360,39 @@
     } else if (t.matches("[data-quiz-open]")) {
       openQuiz();
     } else if (t.dataset.answer !== undefined) {
-      const add = S.quiz[quiz.i].a[Number(t.dataset.answer)][1];
+      const add = C.quiz[quiz.i].a[Number(t.dataset.answer)][1];
       Object.entries(add).forEach(([k, v]) => (quiz.score[k] = (quiz.score[k] || 0) + v));
       quiz.i += 1;
       haptic("select");
       paintQuiz();
-    } else if (t.matches("[data-ref-copy]")) {
-      copy(refLink, "Ссылка скопирована");
-    } else if (t.matches("[data-ref-share]")) {
-      const text = "Делаю мультики для Reels с Claude — попробуй, первые шаги бесплатно";
-      openTg(`https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${encodeURIComponent(text)}`);
     }
     if (t.matches("[data-quiz-close]")) closeQuiz();
   });
   $(".sheet-backdrop").addEventListener("click", closeQuiz);
 
+  /* ---------- Смена языка без перезагрузки ---------- */
+  function setLang(lang) {
+    useLang(lang);
+    $$("[data-mascot]").forEach((el) => (el.innerHTML = ""));
+    applyI18n();
+    renderStatic();
+    renderStyles();
+    fillUser();
+    paintProgress();
+    if (!$("[data-quiz]").hidden) paintQuiz();
+    current = "";  // перерисовать открытую страницу (страница стиля, кнопка Telegram)
+    const y = window.scrollY;
+    route();
+    window.scrollTo(0, y);
+    observeReveal();
+  }
+
   /* ---------- Старт ---------- */
+  applyI18n();
   renderStatic();
   renderStyles();
   fillUser();
   initBA();
-  runSubs();
   window.addEventListener("hashchange", route);
   route();
   store.get("free_done").then((v) => {
