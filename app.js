@@ -48,6 +48,15 @@
     $$("[data-i18n-html]").forEach((el) => { const v = pathGet(U, el.dataset.i18nHtml); if (v != null) el.innerHTML = v; });
     $$("[data-i18n-alt]").forEach((el) => { const v = pathGet(U, el.dataset.i18nAlt); if (v != null) el.alt = v; });
     $$("[data-i18n-aria]").forEach((el) => { const v = pathGet(U, el.dataset.i18nAria); if (v != null) el.setAttribute("aria-label", v); });
+    // Демо-ролик с субтитрами на языке страницы
+    const demo = $(".phone-video");
+    if (demo && S.demo) { demo.poster = S.demo + ".jpg"; demo.src = S.demo + ".mp4"; }
+    if (S.avatar) $$(".avatar-img").forEach((el) => { el.src = S.avatar; });
+    if (S.ba) {
+      const bi = $(".ba-before img"), bv = $(".ba-after video");
+      if (bi) bi.src = S.ba.before;
+      if (bv) { bv.poster = S.ba.before; bv.src = S.ba.after; }
+    }
   }
 
   /* ---------- Telegram ---------- */

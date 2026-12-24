@@ -18,14 +18,23 @@ window.SITE = {
   byLang: {
     ru: {
       bot: "liara_claude_bot",               // username бота без @
+      demo: "media/demo-ru",                 // демо-ролик на главной (.mp4 и обложка .jpg), субтитры на этом языке
+      avatar: "media/kitara-avatar.jpg?v=3", // аватарка в блоке «Обо мне» (у Liara и Kitara разные герои)
+      ba: { before: "media/ba-before.jpg?v=2", after: "media/ba-after.mp4?v=2" },  // слайдер «до/после»
       invite: "https://t.me/+81kCkOCh9d44Y2Qy",  // ссылка-приглашение в группу для сайта (своя, чтобы видеть, кто пришёл с сайта)
     },
     uk: {
       bot: "kitara_ai_animation_bot",
+      demo: "media/demo-uk",
+      avatar: "media/avatar-uk.jpg",
+      ba: { before: "media/ba-before-uk.jpg", after: "media/ba-after-uk.mp4" },
       invite: "https://t.me/+eJgAy5X1ScpjOGFi",
     },
     en: {                                    // пока как у украинской версии, потом будут свои
       bot: "kitara_ai_animation_bot",
+      demo: "media/demo-uk",
+      avatar: "media/avatar-uk.jpg",
+      ba: { before: "media/ba-before-uk.jpg", after: "media/ba-after-uk.mp4" },
       invite: "https://t.me/+eJgAy5X1ScpjOGFi",
     },
   },
