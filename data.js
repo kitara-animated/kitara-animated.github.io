@@ -3,7 +3,7 @@
 
 window.SITE = {
   bot: "liara_claude_bot",          // username бота без @
-  dm: "https://t.me/kitara_dm",            // личка Kitara
+  dm: "https://t.me/kitara_dm",            // личка Liara
   channel: "https://t.me/+81kCkOCh9d44Y2Qy",
   group: "https://t.me/+81kCkOCh9d44Y2Qy",  // ссылка с заявками в группу
 
