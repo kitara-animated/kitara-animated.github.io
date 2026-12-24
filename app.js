@@ -60,6 +60,22 @@
     try { if (can("7.10")) tg.setBottomBarColor("#0b0a14"); } catch (e) {}
     try { if (can("7.7")) tg.disableVerticalSwipes(); } catch (e) {}
   }
+
+  // Свернули мини-приложение — ставим анимации и видео на паузу, вернули — продолжаем.
+  const pausedVideos = new Set();
+  const setPaused = (on) => {
+    document.documentElement.classList.toggle("paused", on);
+    if (on) {
+      document.querySelectorAll("video").forEach((v) => { if (!v.paused) { pausedVideos.add(v); v.pause(); } });
+    } else {
+      pausedVideos.forEach((v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); });
+      pausedVideos.clear();
+    }
+  };
+  document.addEventListener("visibilitychange", () => setPaused(document.hidden));
+  if (can("8.0")) {
+    try { tg.onEvent("deactivated", () => setPaused(true)); tg.onEvent("activated", () => setPaused(false)); } catch (e) {}
+  }
   const haptic = (kind = "light") => {
     try {
       if (!can("6.1")) return;

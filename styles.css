@@ -43,10 +43,15 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
 
 /* Фон: мягкие цветные пятна */
 .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.bg i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(90px); opacity: .28; animation: drift 22s ease-in-out infinite alternate; }
-.bg i:nth-child(1) { background: #5a3df0; top: -35vmax; left: -25vmax; }
-.bg i:nth-child(2) { background: #1d8fd6; top: 30vh; right: -40vmax; animation-delay: -7s; opacity: .18; }
-.bg i:nth-child(3) { background: #b03cc4; bottom: -45vmax; left: -10vmax; animation-delay: -14s; opacity: .14; }
+/* Пятна — готовые мягкие градиенты, без filter: blur. Размытие огромных слоёв iOS перерисовывал секундами
+   после сворачивания мини-приложения, отсюда был тёмный экран. */
+.bg i { position: absolute; width: 100vmax; height: 100vmax; border-radius: 50%; opacity: .28; animation: drift 22s ease-in-out infinite alternate;
+  background: radial-gradient(closest-side, var(--c) 0%, color-mix(in srgb, var(--c) 55%, transparent) 38%, transparent 100%); }
+.bg i:nth-child(1) { --c: #5a3df0; top: -50vmax; left: -40vmax; }
+.bg i:nth-child(2) { --c: #1d8fd6; top: calc(30vh - 15vmax); right: -55vmax; animation-delay: -7s; opacity: .18; }
+.bg i:nth-child(3) { --c: #b03cc4; bottom: -60vmax; left: -25vmax; animation-delay: -14s; opacity: .14; }
+/* Мини-приложение свёрнуто: анимации на паузе, чтобы при возврате нечего было догонять */
+html.paused *, html.paused *::before, html.paused *::after { animation-play-state: paused !important; }
 @keyframes drift { to { transform: translate(6vmax, 4vmax) scale(1.08); } }
 
 #app {
