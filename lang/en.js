@@ -3,7 +3,6 @@ SITE.content.en = {
   // Interface labels. {n}, {t}, {p} are filled in by code.
   ui: {
     title: "Kitara — cartoons for Reels with Claude",
-    langAria: "Language",
     hello: "Hi,", friend: "friend", guest: "Guest", pillFree: "Free →",
     eyebrow: "Cartoons for Reels with Claude",
     h1: "Make a cartoon where the&nbsp;main hero is <span class=\"grad\">you</span>",

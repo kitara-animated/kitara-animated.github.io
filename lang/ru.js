@@ -3,7 +3,6 @@ SITE.content.ru = {
   // Надписи интерфейса. {n}, {t}, {p} подставляются кодом.
   ui: {
     title: "Kitara — мультики для Reels с Claude",
-    langAria: "Язык",
     hello: "Привет,", friend: "друг", guest: "Гость", pillFree: "Бесплатно →",
     eyebrow: "Мультики для Reels с Claude",
     h1: "Сделай мультик, где&nbsp;главный герой&nbsp;— <span class=\"grad\">ты</span>",

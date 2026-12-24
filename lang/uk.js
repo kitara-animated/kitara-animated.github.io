@@ -3,7 +3,6 @@ SITE.content.uk = {
   // Написи інтерфейсу. {n}, {t}, {p} підставляє код.
   ui: {
     title: "Kitara — мультики для Reels з Claude",
-    langAria: "Мова",
     hello: "Привіт,", friend: "друже", guest: "Гість", pillFree: "Безкоштовно →",
     eyebrow: "Мультики для Reels з Claude",
     h1: "Зроби мультик, де&nbsp;головний герой&nbsp;— <span class=\"grad\">ти</span>",

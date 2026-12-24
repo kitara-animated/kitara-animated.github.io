@@ -7,7 +7,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
 
-  /* ---------- Язык: ?lang=ru|en|uk, иначе прошлый выбор, иначе английский ---------- */
+  /* ---------- Язык: ?lang=ru|en|uk, иначе прошлый выбор, иначе английский. Переключателя на сайте нет ---------- */
   const LANGS = ["en", "ru", "uk"];
   const pick = (v) => (LANGS.includes(v) ? v : null);
   const fromUrl = pick(new URLSearchParams(location.search).get("lang"));
@@ -40,7 +40,6 @@
     $$("[data-i18n-html]").forEach((el) => { const v = pathGet(U, el.dataset.i18nHtml); if (v != null) el.innerHTML = v; });
     $$("[data-i18n-alt]").forEach((el) => { const v = pathGet(U, el.dataset.i18nAlt); if (v != null) el.alt = v; });
     $$("[data-i18n-aria]").forEach((el) => { const v = pathGet(U, el.dataset.i18nAria); if (v != null) el.setAttribute("aria-label", v); });
-    $$("[data-lang]").forEach((b) => { const on = b.dataset.lang === LANG; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
   }
 
   /* ---------- Telegram ---------- */
@@ -327,10 +326,7 @@
     const t = e.target.closest("button, a");
     if (!t) return;
 
-    if (t.dataset.lang) {
-      if (t.dataset.lang !== LANG) setLang(t.dataset.lang);
-      haptic("select");
-    } else if (t.dataset.styleTab) {
+    if (t.dataset.styleTab) {
       styleTab = t.dataset.styleTab;
       renderStyles();
       haptic("select");
@@ -369,23 +365,6 @@
     if (t.matches("[data-quiz-close]")) closeQuiz();
   });
   $(".sheet-backdrop").addEventListener("click", closeQuiz);
-
-  /* ---------- Смена языка без перезагрузки ---------- */
-  function setLang(lang) {
-    useLang(lang);
-    $$("[data-mascot]").forEach((el) => (el.innerHTML = ""));
-    applyI18n();
-    renderStatic();
-    renderStyles();
-    fillUser();
-    paintProgress();
-    if (!$("[data-quiz]").hidden) paintQuiz();
-    current = "";  // перерисовать открытую страницу (страница стиля, кнопка Telegram)
-    const y = window.scrollY;
-    route();
-    window.scrollTo(0, y);
-    observeReveal();
-  }
 
   /* ---------- Старт ---------- */
   applyI18n();
