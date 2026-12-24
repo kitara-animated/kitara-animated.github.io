@@ -69,11 +69,13 @@
     } catch (e) {}
   };
 
-  // Ссылки в Telegram открываем средствами Telegram: так мини-приложение закрывается и открывается нужный чат.
+  // Ссылки в Telegram открываем средствами Telegram. Новые версии Telegram оставляют мини-приложение открытым
+  // поверх чата, поэтому закрываем его сами: человек сразу видит ответ бота или нужный чат.
   const openTg = (url) => {
     haptic();
-    if (tg) tg.openTelegramLink(url);
-    else window.open(url, "_blank", "noopener");
+    if (!tg) { window.open(url, "_blank", "noopener"); return; }
+    tg.openTelegramLink(url);
+    setTimeout(() => { try { tg.close(); } catch (e) {} }, 150);
   };
   const openBot = (payload) => openTg(`https://t.me/${S.bot}${payload ? `?start=${encodeURIComponent(payload)}` : ""}`);
 
