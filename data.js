@@ -18,18 +18,15 @@ window.SITE = {
   byLang: {
     ru: {
       bot: "liara_claude_bot",               // username бота без @
-      channel: "https://t.me/+81kCkOCh9d44Y2Qy",
-      group: "https://t.me/+81kCkOCh9d44Y2Qy",
+      invite: "https://t.me/+81kCkOCh9d44Y2Qy",  // ссылка-приглашение в группу для сайта (своя, чтобы видеть, кто пришёл с сайта)
     },
     uk: {
       bot: "kitara_ai_animation_bot",
-      channel: "https://t.me/+eJgAy5X1ScpjOGFi",
-      group: "https://t.me/+eJgAy5X1ScpjOGFi",
+      invite: "https://t.me/+eJgAy5X1ScpjOGFi",
     },
     en: {                                    // пока как у украинской версии, потом будут свои
       bot: "kitara_ai_animation_bot",
-      channel: "https://t.me/+eJgAy5X1ScpjOGFi",
-      group: "https://t.me/+eJgAy5X1ScpjOGFi",
+      invite: "https://t.me/+eJgAy5X1ScpjOGFi",
     },
   },
 
