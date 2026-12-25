@@ -167,14 +167,20 @@
         </button>
         <div class="step-body"><div>
           <p class="muted">${esc(s.text)}</p>
-          <div class="prompt">${esc(s.prompt)}</div>
+          ${s.methods ? `<ol class="methods">${s.methods.map(([name, desc]) => `<li><b>${esc(name)}</b><span>${esc(desc)}</span></li>`).join("")}</ol>` : ""}
+          ${s.prompt ? `<div class="prompt">${esc(s.prompt)}</div>` : ""}
+          ${s.quizTitle ? `<div class="step-quiz"><b>${esc(s.quizTitle)}</b><p class="muted small">${esc(s.quizText)}</p></div>` : ""}
           <p class="done-note">${esc(U.doneIf)} ${esc(s.done)}</p>
           <div class="step-actions">
-            <button class="btn btn-soft" data-copy="${esc(s.prompt)}">${esc(U.copyPrompt)}</button>
+            ${s.prompt ? `<button class="btn btn-soft" data-copy="${esc(s.prompt)}">${esc(U.copyPrompt)}</button>`
+              : s.quizBtn ? `<button class="btn btn-primary" data-quiz-open>${esc(s.quizBtn)}</button>` : ""}
             <button class="btn btn-ghost" data-step-done>${esc(U.markDone)}</button>
           </div>
         </div></div>
       </article>`).join("");
+    // Тест переехал внутрь шага «Варианты генерации» — отдельную кнопку под шагами тогда прячем
+    const quizInSteps = C.freeSteps.some((s) => s.quizBtn);
+    $$("[data-quiz-open][data-i18n='freeQuiz']").forEach((el) => { el.hidden = quizInSteps; });
 
     $("[data-locked-steps]").innerHTML = C.lockedSteps.map((s) => `
       <div class="lock"><span class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 14.5v2"/></svg></span><div><b>${esc(s.title)}</b><p>${esc(s.text)}</p></div></div>`).join("");
@@ -357,6 +363,32 @@
   }
 
   /* ---------- Клики ---------- */
+  // Шаг отмечен готовым: закрываем его, открываем следующий и прокручиваем к его началу.
+  // Прокручиваем, когда оба шага доиграли анимацию (иначе позиция ещё «плывёт»), и в конце сверяем позицию.
+  // После последнего шага прокручиваем к блоку «В полном гайде».
+  function finishStep(step) {
+    step.classList.remove("open");
+    let next = step.nextElementSibling;
+    const last = !next || !next.matches(".step");
+    if (last) next = $(".locked-wrap");  // после последнего шага — к блоку «В полном гайде»
+    if (!next) return;
+    if (!last) next.classList.add("open");
+    const settled = (body) => new Promise((resolve) => {
+      const end = (e) => { if (e.target === body) { body.removeEventListener("transitionend", end); resolve(); } };
+      body.addEventListener("transitionend", end);
+      setTimeout(resolve, 450);
+    });
+    Promise.all([settled($(".step-body", step)), last ? null : settled($(".step-body", next))]).then(() => {
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      next.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      const fix = () => {
+        const want = parseFloat(getComputedStyle(next).scrollMarginTop) || 0;
+        if (Math.abs(next.getBoundingClientRect().top - want) > 4) next.scrollIntoView({ block: "start" });
+      };
+      setTimeout(fix, 900);
+    });
+  }
+
   document.addEventListener("click", (e) => {
     const t = e.target.closest("button, a");
     if (!t) return;
@@ -370,11 +402,13 @@
       step.classList.toggle("open");
       haptic("select");
     } else if (t.matches("[data-step-done]")) {
-      const id = t.closest(".step").dataset.step;
+      const step = t.closest(".step");
+      const id = step.dataset.step;
       done.has(id) ? done.delete(id) : done.add(id);
       store.set("free_done", [...done].join(","));
       haptic(done.has(id) ? "ok" : "light");
       paintProgress();
+      if (done.has(id)) finishStep(step);
     } else if (t.dataset.copy) {
       copy(t.dataset.copy, U.promptCopied);
       haptic("select");
